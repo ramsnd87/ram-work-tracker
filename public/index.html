@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Work Board Hub</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="background-glow background-glow-left"></div>
+    <div class="background-glow background-glow-right"></div>
+
+    <main class="app-shell">
+      <section class="hero-panel">
+        <div class="brand-lockup">
+          <img class="brand-logo" src="/ram-logo.png" alt="RAM Logistics Solutions LLC logo">
+          <div class="brand-copy">
+            <p class="brand-name">RAM Logistics Solutions LLC</p>
+            <p class="brand-text">Unified work board and time tracking hub</p>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <p class="eyebrow">Mission Control</p>
+          <h1>Work Board Hub</h1>
+          <p class="hero-text">
+            Run your job board and your time clock from the same site. The board
+            still saves projects to disk, and the time clock stays available in
+            its own tab without leaving this workspace.
+          </p>
+        </div>
+
+        <div class="summary-strip">
+          <article class="summary-card">
+            <span class="summary-label">Total Projects</span>
+            <strong id="totalProjects">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">In Progress</span>
+            <strong id="inProgressProjects">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Waiting</span>
+            <strong id="waitingProjects">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Done</span>
+            <strong id="doneProjects">0</strong>
+          </article>
+        </div>
+
+        <form id="settingsForm" class="settings-form">
+          <label class="field">
+            <span>External Dev Server Port</span>
+            <input id="gatewayPort" name="gatewayPort" type="number" min="1" max="65535" step="1" placeholder="3000">
+          </label>
+          <button class="secondary-button" type="submit">Save Port</button>
+          <p id="settingsMessage" class="form-message" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <nav class="tab-bar" aria-label="Board sections">
+        <button class="tab-button is-active" type="button" data-tab="work-board" aria-pressed="true">Work Board</button>
+        <button class="tab-button" type="button" data-tab="codex-projects" aria-pressed="false">Codex Projects</button>
+        <button class="tab-button" type="button" data-tab="time-clock" aria-pressed="false">Time Clock</button>
+      </nav>
+
+      <section class="workspace" data-panel="work-board">
+        <aside class="composer-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">New Project</p>
+            <h2>Add a job</h2>
+          </div>
+
+          <form id="projectForm" class="project-form">
+            <label class="field">
+              <span>Project Name</span>
+              <input id="projectTitle" name="title" type="text" maxlength="120" placeholder="Mo's sandwich shop site" required>
+            </label>
+
+            <label class="field">
+              <span>Work Directory</span>
+              <input id="projectDirectory" name="workDirectory" type="text" placeholder="C:\\Users\\...\\client-project">
+            </label>
+
+            <label class="field">
+              <span>Dev Target</span>
+              <input id="projectDevTarget" name="devTarget" type="text" placeholder="shop, /menu, or app route">
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Job Number</span>
+                <input id="projectJobNumber" name="jobNumber" type="number" min="101" step="1" placeholder="Auto if blank">
+              </label>
+
+              <label class="field">
+                <span>Rank</span>
+                <input id="projectRank" name="rank" type="number" min="1" step="1" placeholder="1">
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Status</span>
+                <select id="projectStatus" name="status">
+                  <option value="Not Started">Not Started</option>
+                  <option value="In Progress" selected>In Progress</option>
+                  <option value="Waiting">Waiting</option>
+                  <option value="Done">Done</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Priority</span>
+                <select id="projectPriority" name="priority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Notes</span>
+              <textarea id="projectNotes" name="notes" rows="6" placeholder="Context, client details, blockers, or updates."></textarea>
+            </label>
+
+            <label class="field">
+              <span>Needed To Finish</span>
+              <textarea id="projectNeeded" name="requiredItems" rows="6" placeholder="One line per item, for example:&#10;Send final invoice&#10;Swap hero photo&#10;Publish updated menu"></textarea>
+            </label>
+
+            <button class="primary-button" type="submit">Add Project</button>
+            <p id="formMessage" class="form-message" aria-live="polite"></p>
+          </form>
+        </aside>
+
+        <section class="board-panel">
+          <div class="panel-heading board-heading">
+            <div>
+              <p class="eyebrow">Active Board</p>
+              <h2>Your projects</h2>
+            </div>
+            <p class="board-hint">Click a project to open its full details. Changes save automatically.</p>
+          </div>
+
+          <div class="board-workspace">
+            <section class="project-list-panel">
+              <div class="list-header" aria-hidden="true">
+                <span>Project</span>
+                <span>Rank / Priority</span>
+              </div>
+              <div id="projectList" class="project-list" aria-live="polite"></div>
+            </section>
+
+            <section id="boardDetail" class="board-detail" aria-live="polite"></section>
+          </div>
+        </section>
+      </section>
+
+      <section class="workspace hidden-panel" data-panel="codex-projects">
+        <aside class="composer-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">Codex Projects</p>
+            <h2>Add a codex project</h2>
+          </div>
+
+          <form id="codexProjectForm" class="project-form">
+            <label class="field">
+              <span>Project Name</span>
+              <input id="codexProjectTitle" name="title" type="text" maxlength="120" placeholder="SAM backend" required>
+            </label>
+
+            <label class="field">
+              <span>Work Directory</span>
+              <input id="codexProjectDirectory" name="workDirectory" type="text" placeholder="C:\\Users\\...\\codex-project">
+            </label>
+
+            <label class="field">
+              <span>Notes</span>
+              <textarea id="codexProjectNotes" name="notes" rows="8" placeholder="What this Codex project is, what files matter, or what to work on next."></textarea>
+            </label>
+
+            <button class="primary-button" type="submit">Add Codex Project</button>
+            <p id="codexFormMessage" class="form-message" aria-live="polite"></p>
+          </form>
+        </aside>
+
+        <section class="board-panel">
+          <div class="panel-heading board-heading">
+            <div>
+              <p class="eyebrow">Codex List</p>
+              <h2>Your Codex projects</h2>
+            </div>
+            <p class="board-hint">Track the projects you want to manage in Codex.</p>
+          </div>
+
+          <div id="codexProjectsList" class="codex-projects-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="workspace hidden-panel workspace-single" data-panel="time-clock">
+        <section class="board-panel">
+          <div class="panel-heading board-heading">
+            <div>
+              <p class="eyebrow">Time Tracking</p>
+              <h2>Time clock</h2>
+            </div>
+            <p class="board-hint">Track hours, build receipts, and export entries without leaving the merged work board.</p>
+          </div>
+
+          <div class="embedded-panel">
+            <iframe
+              class="embedded-frame"
+              src="/time-clock.html"
+              title="Time Clock Tracker"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Clock Tracker</title>
+  <style>
+    :root {
+      --bg: #f4efe7;
+      --ink: #1c1c1c;
+      --muted: #5c534c;
+      --panel: rgba(255, 251, 246, 0.92);
+      --line: #d8c9b7;
+      --accent: #0d6b5f;
+      --accent-strong: #084b44;
+      --accent-soft: #d9efe8;
+      --warn: #a4512f;
+      --shadow: 0 20px 48px rgba(48, 30, 16, 0.14);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(13, 107, 95, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(164, 81, 47, 0.16), transparent 24%),
+        linear-gradient(135deg, #f8f5ef 0%, #ece1d2 100%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.5rem 0 3rem;
+    }
+
+    .hero {
+      padding: 1.8rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(255, 252, 248, 0.96), rgba(239, 229, 215, 0.92));
+      border: 1px solid rgba(216, 201, 183, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(216, 201, 183, 0.95);
+    }
+
+    .brand-logo {
+      width: clamp(78px, 10vw, 108px);
+      height: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-copy {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .brand-name,
+    .brand-subtitle {
+      margin: 0;
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin: 0 0 0.8rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      line-height: 1.04;
+      max-width: 10ch;
+      margin-bottom: 0.8rem;
+    }
+
+    .lead {
+      max-width: 64ch;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 0;
+    }
+
+    .hero-grid,
+    .main-grid,
+    .summary-grid,
+    .receipt-grid,
+    .button-row,
+    .invoice-meta {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      align-items: end;
+    }
+
+    .main-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      margin-top: 1.5rem;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 1.4rem;
+    }
+
+    .panel h2 {
+      margin-bottom: 0.9rem;
+      font-size: 1.35rem;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: #efe7db;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .status-chip.running {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .status-chip.paused {
+      background: #f3d7ca;
+      color: #6f3218;
+    }
+
+    .clock-face {
+      margin: 1rem 0 1.3rem;
+      padding: 1.3rem;
+      border-radius: var(--radius-md);
+      background: #171616;
+      color: #fdfbf7;
+    }
+
+    .clock-face small {
+      display: block;
+      color: #c4bbb1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+
+    .timer {
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+
+    .timer-note {
+      margin: 0.75rem 0 0;
+      color: #d8d0c7;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 0.4rem;
+      font-weight: 700;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.85rem 0.9rem;
+      border: 1px solid #ccbca8;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.92);
+      font: inherit;
+      color: inherit;
+    }
+
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .button-row {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      margin-top: 1rem;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.9rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #eadfce;
+      color: var(--ink);
+    }
+
+    .danger {
+      background: #f3d7ca;
+      color: #6f3218;
+    }
+
+    .summary-grid,
+    .receipt-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .stat {
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: #fffaf4;
+      border: 1px solid var(--line);
+    }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat strong {
+      font-size: 1.4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      padding: 0.8rem 0.55rem;
+      text-align: left;
+      border-bottom: 1px solid #e4d8ca;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    td.money,
+    td.hours {
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .table-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+    }
+
+    .empty {
+      padding: 1.1rem;
+      border-radius: var(--radius-md);
+      background: #fffaf4;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+
+    .receipt-box {
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #fffdf9;
+    }
+
+    .invoice-meta {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      margin: 1rem 0;
+    }
+
+    .receipt-table td,
+    .receipt-table th {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .minor {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .hero,
+      .tracker-panel,
+      .entries-panel {
+        box-shadow: none;
+      }
+
+      .tracker-panel,
+      .entries-panel .table-wrap,
+      .entries-panel .table-actions,
+      .entries-panel .empty {
+        display: none;
+      }
+
+      .wrap {
+        width: 100%;
+        padding: 0;
+      }
+
+      .panel {
+        border: 0;
+        padding: 0;
+      }
+
+      .receipt-box {
+        border: 0;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="brand-lockup">
+            <img class="brand-logo" src="ram-logo.png" alt="RAM Logistics Solutions LLC logo" />
+            <div class="brand-copy">
+              <p class="brand-name">RAM Logistics Solutions LLC</p>
+              <p class="brand-subtitle">Time tracking and receipt workspace</p>
+            </div>
+          </div>
+          <p class="eyebrow">Time Clock MVP</p>
+          <h1>Track work time, bill it, and export it.</h1>
+          <p class="lead">
+            Use this page as a personal time clock. Start a session, stop it when the work is done,
+            add an hourly rate, export the records to a spreadsheet-friendly CSV, and print a simple billable receipt.
+          </p>
+        </div>
+        <div class="summary-grid" aria-label="Time clock summary">
+          <article class="stat">
+            <small>Total entries</small>
+            <strong id="totalEntries">0</strong>
+          </article>
+          <article class="stat">
+            <small>Total hours</small>
+            <strong id="totalHours">0.00</strong>
+          </article>
+          <article class="stat">
+            <small>Total billable</small>
+            <strong id="totalBillable">$0.00</strong>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel tracker-panel">
+        <div class="status-chip" id="statusChip">Not running</div>
+        <div class="clock-face" aria-live="polite">
+          <small>Current session</small>
+          <p class="timer" id="liveTimer">00:00:00</p>
+          <p class="timer-note" id="timerNote">Start a timer to begin tracking work.</p>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label for="clientName">Client or project</label>
+            <input id="clientName" type="text" placeholder="Example: Mo's Sandwich Shop" />
+          </div>
+          <div>
+            <label for="taskName">Task name</label>
+            <input id="taskName" type="text" placeholder="Example: Homepage edits" />
+          </div>
+          <div>
+            <label for="hourlyRate">Hourly rate</label>
+            <input id="hourlyRate" type="number" min="0" step="0.01" placeholder="45.00" />
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem;">
+          <label for="taskNotes">Notes</label>
+          <textarea id="taskNotes" placeholder="What are you working on?"></textarea>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="startButton" type="button">Start Timer</button>
+          <button class="secondary" id="pauseButton" type="button" disabled>Pause Timer</button>
+          <button class="secondary" id="resumeButton" type="button" disabled>Resume Timer</button>
+          <button class="danger" id="stopButton" type="button" disabled>Stop Timer</button>
+          <button class="secondary" id="clearButton" type="button">Clear Form</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Billable Receipt</h2>
+        <p class="minor">
+          Select saved entries in the table to build a printable receipt. You can print it or save it as a PDF from your browser.
+        </p>
+
+        <div class="receipt-grid">
+          <div>
+            <label for="invoiceNumber">Receipt number</label>
+            <input id="invoiceNumber" type="text" placeholder="INV-1001" />
+          </div>
+          <div>
+            <label for="invoiceBusiness">Your business name</label>
+            <input id="invoiceBusiness" type="text" placeholder="RAM Logistics Solutions LLC" />
+          </div>
+          <div>
+            <label for="invoiceClient">Bill to</label>
+            <input id="invoiceClient" type="text" placeholder="Client name" />
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="secondary" id="buildReceiptButton" type="button">Build Receipt</button>
+          <button class="primary" id="printReceiptButton" type="button">Print Receipt</button>
+        </div>
+
+        <div class="receipt-box" id="receiptPreview">
+          <h3>Receipt Preview</h3>
+          <p class="minor" id="receiptSummary">No entries selected yet.</p>
+
+          <div class="invoice-meta">
+            <div>
+              <strong>Receipt #</strong>
+              <p id="receiptNumberValue">Not set</p>
+            </div>
+            <div>
+              <strong>From</strong>
+              <p id="receiptBusinessValue">Not set</p>
+            </div>
+            <div>
+              <strong>Bill to</strong>
+              <p id="receiptClientValue">Not set</p>
+            </div>
+            <div>
+              <strong>Date</strong>
+              <p id="receiptDateValue">Not set</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="receipt-table" aria-label="Receipt line items">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>When</th>
+                  <th>Hours</th>
+                  <th>Rate</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="receiptRows">
+                <tr>
+                  <td colspan="5" class="minor">Select entries to generate receipt lines.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>Total due: <span id="receiptTotal">$0.00</span></strong></p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel entries-panel" style="margin-top: 1.5rem;">
+      <h2>Saved Time Entries</h2>
+      <p class="minor">
+        Every completed timer is saved in this browser. Export to CSV to open the data in Excel or Google Sheets.
+      </p>
+      <p class="minor" id="storageNote">Storage: browser local storage.</p>
+
+      <div class="table-actions">
+        <div class="minor" id="selectionNote">0 selected for receipt</div>
+        <div class="button-row" style="margin-top: 0; width: min(460px, 100%);">
+          <button class="secondary" id="exportCsvButton" type="button">Export CSV</button>
+          <button class="secondary" id="deleteSelectedButton" type="button">Delete Selected</button>
+          <button class="danger" id="deleteAllButton" type="button">Delete All</button>
+        </div>
+      </div>
+
+      <div class="empty" id="emptyState">No time entries yet. Start and stop a timer to create your first record.</div>
+
+      <div class="table-wrap">
+        <table id="entriesTable" class="hidden" aria-label="Tracked time entries">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Date</th>
+              <th>Client</th>
+              <th>Task</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Hours</th>
+              <th>Rate</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "time_clock_entries_v1";
+    const ACTIVE_KEY = "time_clock_active_session_v1";
+
+    const entries = loadEntries();
+    let activeSession = loadActiveSession();
+    let timerHandle = null;
+
+    const clientNameInput = document.getElementById("clientName");
+    const taskNameInput = document.getElementById("taskName");
+    const hourlyRateInput = document.getElementById("hourlyRate");
+    const taskNotesInput = document.getElementById("taskNotes");
+
+    const statusChip = document.getElementById("statusChip");
+    const liveTimer = document.getElementById("liveTimer");
+    const timerNote = document.getElementById("timerNote");
+    const totalEntries = document.getElementById("totalEntries");
+    const totalHours = document.getElementById("totalHours");
+    const totalBillable = document.getElementById("totalBillable");
+    const emptyState = document.getElementById("emptyState");
+    const entriesTable = document.getElementById("entriesTable");
+    const entriesBody = document.getElementById("entriesBody");
+    const selectionNote = document.getElementById("selectionNote");
+
+    const receiptSummary = document.getElementById("receiptSummary");
+    const receiptNumberValue = document.getElementById("receiptNumberValue");
+    const receiptBusinessValue = document.getElementById("receiptBusinessValue");
+    const receiptClientValue = document.getElementById("receiptClientValue");
+    const receiptDateValue = document.getElementById("receiptDateValue");
+    const receiptRows = document.getElementById("receiptRows");
+    const receiptTotal = document.getElementById("receiptTotal");
+
+    const invoiceNumberInput = document.getElementById("invoiceNumber");
+    const invoiceBusinessInput = document.getElementById("invoiceBusiness");
+    const invoiceClientInput = document.getElementById("invoiceClient");
+
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const resumeButton = document.getElementById("resumeButton");
+    const stopButton = document.getElementById("stopButton");
+    const clearButton = document.getElementById("clearButton");
+    const exportCsvButton = document.getElementById("exportCsvButton");
+    const deleteSelectedButton = document.getElementById("deleteSelectedButton");
+    const deleteAllButton = document.getElementById("deleteAllButton");
+    const buildReceiptButton = document.getElementById("buildReceiptButton");
+    const printReceiptButton = document.getElementById("printReceiptButton");
+
+    startButton.addEventListener("click", startTimer);
+    pauseButton.addEventListener("click", pauseTimer);
+    resumeButton.addEventListener("click", resumeTimer);
+    stopButton.addEventListener("click", stopTimer);
+    clearButton.addEventListener("click", clearForm);
+    exportCsvButton.addEventListener("click", exportCsv);
+    deleteSelectedButton.addEventListener("click", deleteSelectedEntries);
+    deleteAllButton.addEventListener("click", deleteAllEntries);
+    buildReceiptButton.addEventListener("click", renderReceiptPreview);
+    printReceiptButton.addEventListener("click", () => {
+      renderReceiptPreview();
+      window.print();
+    });
+
+    renderAll();
+    syncFormWithActiveSession();
+    manageTimerLoop();
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function loadActiveSession() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_KEY);
+        if (!raw) {
+          return null;
+        }
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.startedAt ? parsed : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveActiveSession() {
+      if (activeSession) {
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(activeSession));
+      } else {
+        localStorage.removeItem(ACTIVE_KEY);
+      }
+    }
+
+    function startTimer() {
+      if (activeSession) {
+        return;
+      }
+
+      activeSession = {
+        id: crypto.randomUUID(),
+        client: clientNameInput.value.trim(),
+        task: taskNameInput.value.trim(),
+        notes: taskNotesInput.value.trim(),
+        rate: toNumber(hourlyRateInput.value),
+        startedAt: new Date().toISOString(),
+        totalPausedMs: 0,
+        pausedAt: null,
+        isPaused: false
+      };
+
+      saveActiveSession();
+      syncFormWithActiveSession();
+      renderStatus();
+      manageTimerLoop();
+    }
+
+    function stopTimer() {
+      if (!activeSession) {
+        return;
+      }
+
+      const endedAt = new Date().toISOString();
+      const durationMs = getElapsedMilliseconds(activeSession, endedAt);
+      const hours = durationMs / 3600000;
+      const rate = toNumber(activeSession.rate);
+
+      entries.unshift({
+        id: activeSession.id,
+        client: activeSession.client || "Unassigned",
+        task: activeSession.task || "General work",
+        notes: activeSession.notes || "",
+        rate,
+        startedAt: activeSession.startedAt,
+        endedAt,
+        hours,
+        total: hours * rate
+      });
+
+      saveEntries();
+      activeSession = null;
+      saveActiveSession();
+      clearForm();
+      renderAll();
+      manageTimerLoop();
+    }
+
+    function pauseTimer() {
+      if (!activeSession || activeSession.isPaused) {
+        return;
+      }
+
+      activeSession.isPaused = true;
+      activeSession.pausedAt = new Date().toISOString();
+      saveActiveSession();
+      manageTimerLoop();
+    }
+
+    function resumeTimer() {
+      if (!activeSession || !activeSession.isPaused || !activeSession.pausedAt) {
+        return;
+      }
+
+      activeSession.totalPausedMs += Math.max(0, Date.now() - Date.parse(activeSession.pausedAt));
+      activeSession.pausedAt = null;
+      activeSession.isPaused = false;
+      saveActiveSession();
+      manageTimerLoop();
+    }
+
+    function clearForm() {
+      if (activeSession) {
+        return;
+      }
+
+      clientNameInput.value = "";
+      taskNameInput.value = "";
+      taskNotesInput.value = "";
+      hourlyRateInput.value = "";
+    }
+
+    function manageTimerLoop() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+
+      renderStatus();
+
+      if (activeSession) {
+        renderTimer();
+        timerHandle = window.setInterval(renderTimer, 1000);
+      }
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderSummary();
+      renderEntriesTable();
+      renderReceiptPreview();
+    }
+
+    function renderStatus() {
+      const running = Boolean(activeSession);
+      const paused = Boolean(activeSession && activeSession.isPaused);
+
+      statusChip.textContent = paused ? "Paused" : (running ? "Running" : "Not running");
+      statusChip.classList.toggle("running", running && !paused);
+      statusChip.classList.toggle("paused", paused);
+
+      startButton.disabled = running;
+      pauseButton.disabled = !running || paused;
+      resumeButton.disabled = !paused;
+      stopButton.disabled = !running;
+
+      if (!running) {
+        liveTimer.textContent = "00:00:00";
+        timerNote.textContent = "Start a timer to begin tracking work.";
+      }
+    }
+
+    function renderTimer() {
+      if (!activeSession) {
+        return;
+      }
+
+      const elapsedMs = getElapsedMilliseconds(activeSession);
+      liveTimer.textContent = formatDuration(elapsedMs);
+      timerNote.textContent = activeSession.isPaused
+        ? "Paused at " + formatDateTime(activeSession.pausedAt)
+        : "Started " + formatDateTime(activeSession.startedAt);
+    }
+
+    function renderSummary() {
+      const hours = entries.reduce((sum, entry) => sum + entry.hours, 0);
+      const total = entries.reduce((sum, entry) => sum + entry.total, 0);
+
+      totalEntries.textContent = String(entries.length);
+      totalHours.textContent = hours.toFixed(2);
+      totalBillable.textContent = formatMoney(total);
+    }
+
+    function renderEntriesTable() {
+      if (!entries.length) {
+        emptyState.classList.remove("hidden");
+        entriesTable.classList.add("hidden");
+        entriesBody.innerHTML = "";
+        selectionNote.textContent = "0 selected for receipt";
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      entriesTable.classList.remove("hidden");
+
+      entriesBody.innerHTML = entries.map((entry) => {
+        const checked = entry.selected ? "checked" : "";
+        const note = entry.notes ? escapeHtml(entry.notes) : "";
+
+        return `
+          <tr>
+            <td><input type="checkbox" data-entry-id="${entry.id}" ${checked} /></td>
+            <td>${escapeHtml(formatShortDate(entry.startedAt))}</td>
+            <td>${escapeHtml(entry.client)}</td>
+            <td>
+              <strong>${escapeHtml(entry.task)}</strong>
+              ${note ? `<div class="minor">${note}</div>` : ""}
+            </td>
+            <td>${escapeHtml(formatTime(entry.startedAt))}</td>
+            <td>${escapeHtml(formatTime(entry.endedAt))}</td>
+            <td class="hours">${entry.hours.toFixed(2)}</td>
+            <td class="money">${formatMoney(entry.rate)}</td>
+            <td class="money">${formatMoney(entry.total)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      entriesBody.querySelectorAll("input[type='checkbox']").forEach((checkbox) => {
+        checkbox.addEventListener("change", () => {
+          const entry = entries.find((item) => item.id === checkbox.dataset.entryId);
+          if (!entry) {
+            return;
+          }
+          entry.selected = checkbox.checked;
+          saveEntries();
+          updateSelectionNote();
+          renderReceiptPreview();
+        });
+      });
+
+      updateSelectionNote();
+    }
+
+    function updateSelectionNote() {
+      const selectedCount = getSelectedEntries().length;
+      selectionNote.textContent = selectedCount + " selected for receipt";
+    }
+
+    function exportCsv() {
+      if (!entries.length) {
+        window.alert("No time entries to export yet.");
+        return;
+      }
+
+      const headers = [
+        "Date",
+        "Client",
+        "Task",
+        "Notes",
+        "Start",
+        "End",
+        "Hours",
+        "Hourly Rate",
+        "Total"
+      ];
+
+      const rows = entries.map((entry) => [
+        formatShortDate(entry.startedAt),
+        entry.client,
+        entry.task,
+        entry.notes || "",
+        formatDateTime(entry.startedAt),
+        formatDateTime(entry.endedAt),
+        entry.hours.toFixed(2),
+        entry.rate.toFixed(2),
+        entry.total.toFixed(2)
+      ]);
+
+      const csv = [headers, ...rows]
+        .map((row) => row.map(csvCell).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "time-clock-export.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function deleteSelectedEntries() {
+      const selectedIds = new Set(getSelectedEntries().map((entry) => entry.id));
+      if (!selectedIds.size) {
+        window.alert("Select at least one entry to delete.");
+        return;
+      }
+
+      const confirmed = window.confirm(`Delete ${selectedIds.size} selected time entries?`);
+      if (!confirmed) {
+        return;
+      }
+
+      const remaining = entries.filter((entry) => !selectedIds.has(entry.id));
+      entries.length = 0;
+      entries.push(...remaining);
+      saveEntries();
+      renderAll();
+    }
+
+    function deleteAllEntries() {
+      if (!entries.length) {
+        return;
+      }
+
+      const confirmed = window.confirm("Delete all saved time entries?");
+      if (!confirmed) {
+        return;
+      }
+
+      entries.length = 0;
+      saveEntries();
+      renderAll();
+    }
+
+    function renderReceiptPreview() {
+      const selectedEntries = getSelectedEntries();
+      const receiptNumber = invoiceNumberInput.value.trim() || "Not set";
+      const businessName = invoiceBusinessInput.value.trim() || "Not set";
+      const clientName = invoiceClientInput.value.trim() || "Not set";
+      const today = formatShortDate(new Date().toISOString());
+
+      receiptNumberValue.textContent = receiptNumber;
+      receiptBusinessValue.textContent = businessName;
+      receiptClientValue.textContent = clientName;
+      receiptDateValue.textContent = today;
+
+      if (!selectedEntries.length) {
+        receiptSummary.textContent = "No entries selected yet.";
+        receiptRows.innerHTML = '<tr><td colspan="5" class="minor">Select entries to generate receipt lines.</td></tr>';
+        receiptTotal.textContent = "$0.00";
+        return;
+      }
+
+      const total = selectedEntries.reduce((sum, entry) => sum + entry.total, 0);
+      const hours = selectedEntries.reduce((sum, entry) => sum + entry.hours, 0);
+
+      receiptSummary.textContent = selectedEntries.length + " entries selected, " + hours.toFixed(2) + " hours total.";
+      receiptRows.innerHTML = selectedEntries.map((entry) => `
+        <tr>
+          <td>${escapeHtml(entry.task)}<div class="minor">${escapeHtml(entry.client)}</div></td>
+          <td>${escapeHtml(formatShortDate(entry.startedAt))}</td>
+          <td>${entry.hours.toFixed(2)}</td>
+          <td>${formatMoney(entry.rate)}</td>
+          <td>${formatMoney(entry.total)}</td>
+        </tr>
+      `).join("");
+      receiptTotal.textContent = formatMoney(total);
+    }
+
+    function syncFormWithActiveSession() {
+      if (!activeSession) {
+        return;
+      }
+
+      clientNameInput.value = activeSession.client || "";
+      taskNameInput.value = activeSession.task || "";
+      taskNotesInput.value = activeSession.notes || "";
+      hourlyRateInput.value = activeSession.rate || "";
+    }
+
+    function getSelectedEntries() {
+      return entries.filter((entry) => entry.selected);
+    }
+
+    function toNumber(value) {
+      const number = Number(value);
+      return Number.isFinite(number) && number > 0 ? number : 0;
+    }
+
+    function getElapsedMilliseconds(session, endValue) {
+      const endMs = endValue ? Date.parse(endValue) : Date.now();
+      const pausedMs = session.isPaused && session.pausedAt
+        ? Math.max(0, endMs - Date.parse(session.pausedAt))
+        : 0;
+
+      return Math.max(
+        0,
+        endMs - Date.parse(session.startedAt) - (session.totalPausedMs || 0) - pausedMs
+      );
+    }
+
+    function formatDuration(milliseconds) {
+      const totalSeconds = Math.floor(milliseconds / 1000);
+      const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+      return hours + ":" + minutes + ":" + seconds;
+    }
+
+    function formatMoney(amount) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      }).format(amount || 0);
+    }
+
+    function formatDateTime(value) {
+      return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date(value));
+    }
+
+    function formatShortDate(value) {
+      return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).format(new Date(value));
+    }
+
+    function formatTime(value) {
+      return new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      }).format(new Date(value));
+    }
+
+    function csvCell(value) {
+      const text = String(value ?? "");
+      return '"' + text.replaceAll('"', '""') + '"';
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+  </script>
+</body>
+</html>
